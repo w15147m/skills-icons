@@ -728,7 +728,7 @@ copyLinkBtn.addEventListener('click', async () => {
 copyHtmlBtn.addEventListener('click', async () => {
   if (selected.length === 0) return;
   const link = linkSnippet.textContent;
-  const htmlTag = `<a href="${link}"><img src="${link}" alt="My Skills" /></a>`;
+  const htmlTag = `<img src="${link}" alt="My Skills" />`;
   try{
     await navigator.clipboard.writeText(htmlTag);
     flashCopied(copyHtmlBtn, 'Copied!');
