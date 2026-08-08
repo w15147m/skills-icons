@@ -604,7 +604,7 @@ const receiptList = document.getElementById('receiptList');
 const receiptCount = document.getElementById('receiptCount');
 const linkSnippet = document.getElementById('linkSnippet');
 const copyLinkBtn = document.getElementById('copyLink');
-const copyMdBtn = document.getElementById('copyMd');
+const copyHtmlBtn = document.getElementById('copyHtml');
 
 function getTheme(){
   return document.querySelector('input[name="theme"]:checked').value;
@@ -725,13 +725,13 @@ copyLinkBtn.addEventListener('click', async () => {
   }catch(err){ /* clipboard blocked — silently ignore */ }
 });
 
-copyMdBtn.addEventListener('click', async () => {
+copyHtmlBtn.addEventListener('click', async () => {
   if (selected.length === 0) return;
   const link = linkSnippet.textContent;
-  const md = `[![My Skills](${link})](${link})`;
+  const htmlTag = `<a href="${link}"><img src="${link}" alt="My Skills" /></a>`;
   try{
-    await navigator.clipboard.writeText(md);
-    flashCopied(copyMdBtn, 'Copied!');
+    await navigator.clipboard.writeText(htmlTag);
+    flashCopied(copyHtmlBtn, 'Copied!');
   }catch(err){ /* clipboard blocked — silently ignore */ }
 });
 
