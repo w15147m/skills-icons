@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon Rack — Skill Icons Picker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#0b0e14',
+                        panel: '#12161f',
+                        panel2: '#171c27',
+                        line: '#232a38',
+                        amber: '#f5a524',
+                        amber2: '#ffcf7a',
+                        mute: '#8892a6',
+                    },
+                    fontFamily: {
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            background-color: #0b0e14;
+            background-image: radial-gradient(circle at 1px 1px, #1a2130 1px, transparent 0);
+            background-size: 28px 28px;
+        }
+
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2a3242;
+            border-radius: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .icon-card {
+            transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+        }
+
+        .icon-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .icon-card.selected {
+            border-color: #f5a524 !important;
+            background: linear-gradient(180deg, rgba(245, 165, 36, 0.12), rgba(245, 165, 36, 0.04));
+            box-shadow: 0 0 0 1px rgba(245, 165, 36, .35), 0 8px 20px -8px rgba(245, 165, 36, .35);
+        }
+
+        .check {
+            transition: transform .15s ease, opacity .15s ease;
+        }
+
+        .icon-card:not(.selected) .check {
+            opacity: 0;
+            transform: scale(.6);
+        }
+
+        .icon-card.selected .check {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .tab-btn.active {
+            background: #f5a524;
+            color: #0b0e14;
+            border-color: #f5a524;
+        }
+
+        .fade-in {
+            animation: fadeIn .25s ease both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .toast {
+            transition: opacity .25s ease, transform .25s ease;
+        }
+
+        input[type="text"]::placeholder {
+            color: #5b6579;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-slate-200 font-sans pb-24">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 backdrop-blur bg-ink/85 border-b border-line">
+        <div class="max-w-6xl mx-auto px-5 py-4 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-4 flex-wrap">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="h-9 w-9 rounded-lg bg-amber/15 border border-amber/30 flex items-center justify-center font-mono text-amber font-bold">
+                        { }</div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-white leading-none">Icon Rack</h1>
+                        <p class="text-xs text-mute font-mono mt-1">tech-stack icon picker &middot; <span
+                                id="iconCount">0</span> icons indexed</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 font-mono text-xs">
+                    <span class="px-2.5 py-1 rounded-full border border-line bg-panel text-mute">Selected <span
+                            id="selCount" class="text-amber font-bold">0</span></span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mute" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" id="search" placeholder="Search icons — try 'react', 'kafka', 'postgres'…"
+                        autocomplete="off"
+                        class="w-full bg-panel border border-line focus:border-amber/60 outline-none rounded-lg pl-10 pr-4 py-2.5 text-sm placeholder:text-mute transition-colors">
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="formatSelect"
+                        class="bg-panel border border-line rounded-lg px-3 py-2.5 text-sm font-mono outline-none focus:border-amber/60">
+                        <option value="svg">SVG</option>
+                        <option value="png">PNG</option>
+                    </select>
+                    <button id="downloadBtn"
+                        class="px-4 py-2.5 rounded-lg bg-amber text-ink font-semibold text-sm hover:bg-amber2 transition-colors whitespace-nowrap">
+                        Download ZIP
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category tabs -->
+            <div id="tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-5 pt-6">
+        <div class="flex items-center justify-between mb-4">
+            <p class="text-xs font-mono text-mute" id="resultsLabel">Showing all icons</p>
+            <div class="flex gap-2 text-xs font-mono">
+                <button id="selectAllBtn"
+                    class="text-mute hover:text-amber transition-colors underline decoration-dotted">select all</button>
+                <span class="text-line">/</span>
+                <button id="deselectAllBtn"
+                    class="text-mute hover:text-amber transition-colors underline decoration-dotted">clear</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3" id="grid"></div>
+
+        <p id="noResults" class="hidden text-center text-mute font-mono text-sm py-16">No icons match your search.</p>
+    </main>
+
+    <div class="toast fixed bottom-5 right-5 bg-amber text-ink font-semibold px-4 py-2.5 rounded-lg opacity-0 pointer-events-none text-sm z-40"
+        id="toast">Done</div>
+
+    <script>
+        // ---------------------------------------------------------------------
+        // Icon data. source: 'skill' -> go-skill-icons API. 'simple' -> Simple Icons CDN fallback
+        // (used for brands the skill-icons API doesn't carry).
+        // ---------------------------------------------------------------------
+        const iconData = [
+            // Languages
+            { id: 'js', name: 'JavaScript', cat: 'Languages', source: 'skill' },
+            { id: 'ts', name: 'TypeScript', cat: 'Languages', source: 'skill' },
+            { id: 'py', name: 'Python', cat: 'Languages', source: 'skill' },
+            { id: 'cpp', name: 'C++', cat: 'Languages', source: 'skill' },
+            { id: 'c', name: 'C', cat: 'Languages', source: 'skill' },
+            { id: 'cs', name: 'C#', cat: 'Languages', source: 'skill' },
+            { id: 'java', name: 'Java', cat: 'Languages', source: 'skill' },
+            { id: 'php', name: 'PHP', cat: 'Languages', source: 'skill' },
+            { id: 'go', name: 'Go', cat: 'Languages', source: 'skill' },
+            { id: 'swift', name: 'Swift', cat: 'Languages', source: 'skill' },
+            { id: 'dart', name: 'Dart', cat: 'Languages', source: 'skill' },
+            { id: 'lua', name: 'Lua', cat: 'Languages', source: 'skill' },
+            { id: 'clojure', name: 'Clojure', cat: 'Languages', source: 'skill' },
+            { id: 'elixir', name: 'Elixir', cat: 'Languages', source: 'skill' },
+            { id: 'erlang', name: 'Erlang', cat: 'Languages', source: 'skill' },
+            { id: 'haskell', name: 'Haskell', cat: 'Languages', source: 'skill' },
+            { id: 'nim', name: 'Nim', cat: 'Languages', source: 'skill' },
+            { id: 'ocaml', name: 'OCaml', cat: 'Languages', source: 'skill' },
+            { id: 'r', name: 'R', cat: 'Languages', source: 'skill' },
+            { id: 'scala', name: 'Scala', cat: 'Languages', source: 'skill' },
+            { id: 'zig', name: 'Zig', cat: 'Languages', source: 'skill' },
+            { id: 'solidity', name: 'Solidity', cat: 'Languages', source: 'skill' },
+            { id: 'vala', name: 'Vala', cat: 'Languages', source: 'skill' },
+            { id: 'kotlin', name: 'Kotlin', cat: 'Languages', source: 'skill', tag: 'restored' },
+            { id: 'rust', name: 'Rust', cat: 'Languages', source: 'skill', tag: 'restored' },
+            { id: 'ruby', name: 'Ruby', cat: 'Languages', source: 'skill', tag: 'restored' },
+
+            // Frontend
+            { id: 'html', name: 'HTML5', cat: 'Frontend', source: 'skill' },
+            { id: 'css', name: 'CSS3', cat: 'Frontend', source: 'skill' },
+            { id: 'react', name: 'React', cat: 'Frontend', source: 'skill' },
+            { id: 'nextjs', name: 'Next.js', cat: 'Frontend', source: 'skill' },
+            { id: 'vue', name: 'Vue.js', cat: 'Frontend', source: 'skill' },
+            { id: 'nuxtjs', name: 'Nuxt.js', cat: 'Frontend', source: 'skill' },
+            { id: 'angular', name: 'Angular', cat: 'Frontend', source: 'skill' },
+            { id: 'svelte', name: 'Svelte', cat: 'Frontend', source: 'skill' },
+            { id: 'solidjs', name: 'SolidJS', cat: 'Frontend', source: 'skill' },
+            { id: 'alpinejs', name: 'Alpine.js', cat: 'Frontend', source: 'skill' },
+            { id: 'jquery', name: 'jQuery', cat: 'Frontend', source: 'skill' },
+            { id: 'lit', name: 'Lit', cat: 'Frontend', source: 'skill' },
+            { id: 'remix', name: 'Remix', cat: 'Frontend', source: 'skill' },
+            { id: 'astro', name: 'Astro', cat: 'Frontend', source: 'skill' },
+            { id: 'gatsby', name: 'Gatsby', cat: 'Frontend', source: 'skill' },
+            { id: 'tailwind', name: 'Tailwind CSS', cat: 'Frontend', source: 'skill' },
+            { id: 'bootstrap', name: 'Bootstrap', cat: 'Frontend', source: 'skill' },
+            { id: 'sass', name: 'Sass / SCSS', cat: 'Frontend', source: 'skill' },
+            { id: 'less', name: 'Less', cat: 'Frontend', source: 'skill' },
+            { id: 'materialui', name: 'Material UI', cat: 'Frontend', source: 'skill' },
+            { id: 'vuetify', name: 'Vuetify', cat: 'Frontend', source: 'skill' },
+            { id: 'redux', name: 'Redux', cat: 'Frontend', source: 'skill', tag: 'added' },
+            { id: 'pinia', name: 'Pinia', cat: 'Frontend', source: 'skill', tag: 'added' },
+            { id: 'threejs', name: 'Three.js', cat: 'Frontend', source: 'skill', tag: 'added' },
+            { id: 'd3', name: 'D3.js', cat: 'Frontend', source: 'skill', tag: 'added' },
+            { id: 'styledcomponents', name: 'styled-components', cat: 'Frontend', source: 'skill', tag: 'added' },
+            { id: 'htmx', name: 'htmx', cat: 'Frontend', source: 'skill', tag: 'added' },
+
+            // Backend
+            { id: 'nodejs', name: 'Node.js', cat: 'Backend', source: 'skill' },
+            { id: 'deno', name: 'Deno', cat: 'Backend', source: 'skill' },
+            { id: 'bun', name: 'Bun', cat: 'Backend', source: 'skill' },
+            { id: 'express', name: 'Express.js', cat: 'Backend', source: 'skill' },
+            { id: 'nestjs', name: 'NestJS', cat: 'Backend', source: 'skill' },
+            { id: 'django', name: 'Django', cat: 'Backend', source: 'skill' },
+            { id: 'flask', name: 'Flask', cat: 'Backend', source: 'skill' },
+            { id: 'fastapi', name: 'FastAPI', cat: 'Backend', source: 'skill' },
+            { id: 'laravel', name: 'Laravel', cat: 'Backend', source: 'skill' },
+            { id: 'symfony', name: 'Symfony', cat: 'Backend', source: 'skill' },
+            { id: 'spring', name: 'Spring Boot', cat: 'Backend', source: 'skill' },
+            { id: 'dotnet', name: '.NET', cat: 'Backend', source: 'skill' },
+            { id: 'rails', name: 'Ruby on Rails', cat: 'Backend', source: 'skill' },
+            { id: 'fastify', name: 'Fastify', cat: 'Backend', source: 'simple', slug: 'fastify', tag: 'restored' },
+            { id: 'koa', name: 'Koa', cat: 'Backend', source: 'simple', slug: 'koa', tag: 'restored' },
+
+            // Databases
+            { id: 'mongodb', name: 'MongoDB', cat: 'Databases', source: 'skill' },
+            { id: 'postgres', name: 'PostgreSQL', cat: 'Databases', source: 'skill' },
+            { id: 'mysql', name: 'MySQL', cat: 'Databases', source: 'skill' },
+            { id: 'sqlite', name: 'SQLite', cat: 'Databases', source: 'skill' },
+            { id: 'redis', name: 'Redis', cat: 'Databases', source: 'skill' },
+            { id: 'supabase', name: 'Supabase', cat: 'Databases', source: 'skill' },
+            { id: 'firebase', name: 'Firebase', cat: 'Databases', source: 'skill' },
+            { id: 'dynamodb', name: 'DynamoDB', cat: 'Databases', source: 'skill' },
+            { id: 'cassandra', name: 'Cassandra', cat: 'Databases', source: 'skill' },
+            { id: 'neo4j', name: 'Neo4j', cat: 'Databases', source: 'skill' },
+            { id: 'prisma', name: 'Prisma', cat: 'Databases', source: 'skill' },
+            { id: 'sequelize', name: 'Sequelize', cat: 'Databases', source: 'skill' },
+            { id: 'planetscale', name: 'PlanetScale', cat: 'Databases', source: 'skill', tag: 'added' },
+            { id: 'elasticsearch', name: 'Elasticsearch', cat: 'Databases', source: 'skill', tag: 'added' },
+            { id: 'couchdb', name: 'CouchDB', cat: 'Databases', source: 'simple', slug: 'couchdb', tag: 'restored' },
+
+            // DevOps & Cloud
+            { id: 'docker', name: 'Docker', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'kubernetes', name: 'Kubernetes', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'aws', name: 'AWS', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'gcp', name: 'Google Cloud', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'azure', name: 'Microsoft Azure', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'vercel', name: 'Vercel', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'netlify', name: 'Netlify', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'heroku', name: 'Heroku', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'cloudflare', name: 'Cloudflare', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'workers', name: 'Cloudflare Workers', cat: 'DevOps & Cloud', source: 'skill', tag: 'added' },
+            { id: 'terraform', name: 'Terraform', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'ansible', name: 'Ansible', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'jenkins', name: 'Jenkins', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'githubactions', name: 'GitHub Actions', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'nginx', name: 'Nginx', cat: 'DevOps & Cloud', source: 'skill' },
+            { id: 'grafana', name: 'Grafana', cat: 'DevOps & Cloud', source: 'skill', tag: 'added' },
+            { id: 'prometheus', name: 'Prometheus', cat: 'DevOps & Cloud', source: 'skill', tag: 'added' },
+            { id: 'appwrite', name: 'Appwrite', cat: 'DevOps & Cloud', source: 'skill', tag: 'added' },
+            { id: 'travis', name: 'Travis CI', cat: 'DevOps & Cloud', source: 'simple', slug: 'travisci', tag: 'restored' },
+            { id: 'sentry', name: 'Sentry', cat: 'DevOps & Cloud', source: 'skill', tag: 'added' },
+            { id: 'rabbitmq', name: 'RabbitMQ', cat: 'DevOps & Cloud', source: 'skill', tag: 'added' },
+            { id: 'kafka', name: 'Apache Kafka', cat: 'DevOps & Cloud', source: 'skill', tag: 'added' },
+            { id: 'auth0', name: 'Auth0', cat: 'DevOps & Cloud', source: 'simple', slug: 'auth0', tag: 'added' },
+            { id: 'clerk', name: 'Clerk', cat: 'DevOps & Cloud', source: 'simple', slug: 'clerk', tag: 'added' },
+
+            // Design
+            { id: 'figma', name: 'Figma', cat: 'Design', source: 'skill' },
+            { id: 'xd', name: 'Adobe XD', cat: 'Design', source: 'skill' },
+            { id: 'photoshop', name: 'Photoshop', cat: 'Design', source: 'skill' },
+            { id: 'illustrator', name: 'Illustrator', cat: 'Design', source: 'skill' },
+            { id: 'ae', name: 'After Effects', cat: 'Design', source: 'skill' },
+            { id: 'pr', name: 'Premiere Pro', cat: 'Design', source: 'skill' },
+            { id: 'blender', name: 'Blender', cat: 'Design', source: 'skill' },
+            { id: 'sketch', name: 'Sketch', cat: 'Design', source: 'simple', slug: 'sketch', tag: 'restored' },
+            { id: 'storybook', name: 'Storybook', cat: 'Design', source: 'simple', slug: 'storybook', tag: 'added' },
+
+            // Tools & OS
+            { id: 'vscode', name: 'VS Code', cat: 'Tools & OS', source: 'skill' },
+            { id: 'sublime', name: 'Sublime Text', cat: 'Tools & OS', source: 'skill' },
+            { id: 'atom', name: 'Atom', cat: 'Tools & OS', source: 'skill' },
+            { id: 'vim', name: 'Vim', cat: 'Tools & OS', source: 'skill' },
+            { id: 'neovim', name: 'Neovim', cat: 'Tools & OS', source: 'skill' },
+            { id: 'emacs', name: 'Emacs', cat: 'Tools & OS', source: 'skill' },
+            { id: 'git', name: 'Git', cat: 'Tools & OS', source: 'skill' },
+            { id: 'github', name: 'GitHub', cat: 'Tools & OS', source: 'skill' },
+            { id: 'gitlab', name: 'GitLab', cat: 'Tools & OS', source: 'skill' },
+            { id: 'bitbucket', name: 'BitBucket', cat: 'Tools & OS', source: 'skill' },
+            { id: 'npm', name: 'npm', cat: 'Tools & OS', source: 'skill' },
+            { id: 'yarn', name: 'Yarn', cat: 'Tools & OS', source: 'skill' },
+            { id: 'pnpm', name: 'pnpm', cat: 'Tools & OS', source: 'skill' },
+            { id: 'vite', name: 'Vite', cat: 'Tools & OS', source: 'skill' },
+            { id: 'webpack', name: 'Webpack', cat: 'Tools & OS', source: 'skill' },
+            { id: 'babel', name: 'Babel', cat: 'Tools & OS', source: 'skill' },
+            { id: 'linux', name: 'Linux', cat: 'Tools & OS', source: 'skill' },
+            { id: 'ubuntu', name: 'Ubuntu', cat: 'Tools & OS', source: 'skill' },
+            { id: 'apple', name: 'Apple / macOS', cat: 'Tools & OS', source: 'skill' },
+            { id: 'windows', name: 'Windows', cat: 'Tools & OS', source: 'skill' },
+            { id: 'android', name: 'Android', cat: 'Tools & OS', source: 'skill' },
+            { id: 'androidstudio', name: 'Android Studio', cat: 'Tools & OS', source: 'skill', tag: 'added' },
+            { id: 'visualstudio', name: 'Visual Studio', cat: 'Tools & OS', source: 'skill', tag: 'added' },
+            { id: 'bash', name: 'Bash', cat: 'Tools & OS', source: 'skill', tag: 'added' },
+            { id: 'regex', name: 'Regex', cat: 'Tools & OS', source: 'skill', tag: 'added' },
+            { id: 'svg', name: 'SVG', cat: 'Tools & OS', source: 'skill', tag: 'added' },
+            { id: 'markdown', name: 'Markdown', cat: 'Tools & OS', source: 'skill' },
+            { id: 'postman', name: 'Postman', cat: 'Tools & OS', source: 'skill' },
+            { id: 'jest', name: 'Jest', cat: 'Tools & OS', source: 'skill' },
+            { id: 'cypress', name: 'Cypress', cat: 'Tools & OS', source: 'skill' },
+            { id: 'playwright', name: 'Playwright', cat: 'Tools & OS', source: 'skill' },
+            { id: 'selenium', name: 'Selenium', cat: 'Tools & OS', source: 'skill' },
+            { id: 'vitest', name: 'Vitest', cat: 'Tools & OS', source: 'skill', tag: 'added' },
+            { id: 'replit', name: 'Replit', cat: 'Tools & OS', source: 'skill', tag: 'added' },
+            { id: 'stackoverflow', name: 'Stack Overflow', cat: 'Tools & OS', source: 'skill', tag: 'added' },
+            { id: 'notion', name: 'Notion', cat: 'Tools & OS', source: 'skill' },
+            { id: 'graphql', name: 'GraphQL', cat: 'Tools & OS', source: 'skill' },
+            { id: 'apollo', name: 'Apollo GraphQL', cat: 'Tools & OS', source: 'skill' },
+            { id: 'wasm', name: 'WebAssembly', cat: 'Tools & OS', source: 'skill', tag: 'added' },
+            { id: 'electron', name: 'Electron', cat: 'Tools & OS', source: 'skill' },
+            { id: 'flutter', name: 'Flutter', cat: 'Tools & OS', source: 'skill' },
+            { id: 'reactnative', name: 'React Native', cat: 'Tools & OS', source: 'skill' },
+            { id: 'wordpress', name: 'WordPress', cat: 'Tools & OS', source: 'skill' },
+            { id: 'webflow', name: 'Webflow', cat: 'Tools & OS', source: 'skill' },
+
+            // AI
+            { id: 'openai', name: 'OpenAI / ChatGPT', cat: 'AI', source: 'simple', slug: 'openai', tag: 'added' },
+            { id: 'anthropic', name: 'Anthropic / Claude', cat: 'AI', source: 'simple', slug: 'anthropic', tag: 'added' },
+
+            // Social & community
+            { id: 'youtube', name: 'YouTube', cat: 'Social', source: 'skill' },
+            { id: 'instagram', name: 'Instagram', cat: 'Social', source: 'skill' },
+            { id: 'twitter', name: 'Twitter / X', cat: 'Social', source: 'skill' },
+            { id: 'twitch', name: 'Twitch', cat: 'Social', source: 'skill' },
+            { id: 'discord', name: 'Discord', cat: 'Social', source: 'skill' },
+            { id: 'slack', name: 'Slack', cat: 'Social', source: 'skill' },
+            { id: 'linkedin', name: 'LinkedIn', cat: 'Social', source: 'skill' },
+            { id: 'codepen', name: 'CodePen', cat: 'Social', source: 'skill' },
+            { id: 'devto', name: 'Dev.to', cat: 'Social', source: 'skill' },
+            { id: 'tiktok', name: 'TikTok', cat: 'Social', source: 'simple', slug: 'tiktok' },
+            { id: 'hashnode', name: 'Hashnode', cat: 'Social', source: 'simple', slug: 'hashnode' },
+            { id: 'facebook', name: 'Facebook', cat: 'Social', source: 'simple', slug: 'facebook' },
+
+            // Static site / misc
+            { id: 'eleventy', name: '11ty', cat: 'Frontend', source: 'simple', slug: 'eleventy' },
+            { id: 'chakra', name: 'Chakra UI', cat: 'Frontend', source: 'simple', slug: 'chakraui' },
+
+            // State & data fetching
+            { id: 'zustand', name: 'Zustand', cat: 'State & Data', source: 'simple', slug: 'zustand' },
+            { id: 'jotai', name: 'Jotai', cat: 'State & Data', source: 'simple', slug: 'jotai' },
+            { id: 'reactquery', name: 'TanStack Query', cat: 'State & Data', source: 'simple', slug: 'reactquery' },
+            { id: 'trpc', name: 'tRPC', cat: 'State & Data', source: 'simple', slug: 'trpc' },
+
+            // Testing & tooling
+            { id: 'eslint', name: 'ESLint', cat: 'Testing & Tooling', source: 'simple', slug: 'eslint' },
+            { id: 'prettier', name: 'Prettier', cat: 'Testing & Tooling', source: 'simple', slug: 'prettier' },
+            { id: 'biome', name: 'Biome', cat: 'Testing & Tooling', source: 'simple', slug: 'biome' },
+            { id: 'husky', name: 'Husky', cat: 'Testing & Tooling', source: 'simple', slug: 'husky' },
+            { id: 'turborepo', name: 'Turborepo', cat: 'Testing & Tooling', source: 'simple', slug: 'turborepo' },
+            { id: 'nx', name: 'Nx', cat: 'Testing & Tooling', source: 'simple', slug: 'nx' },
+
+            // ORMs & DB tooling
+            { id: 'drizzle', name: 'Drizzle ORM', cat: 'ORMs & DB Tooling', source: 'simple', slug: 'drizzle' },
+            { id: 'neon', name: 'Neon', cat: 'ORMs & DB Tooling', source: 'simple', slug: 'neon' },
+            { id: 'turso', name: 'Turso', cat: 'ORMs & DB Tooling', source: 'simple', slug: 'turso' },
+
+            // UI & animation
+            { id: 'shadcnui', name: 'shadcn/ui', cat: 'UI & Animation', source: 'simple', slug: 'shadcnui' },
+            { id: 'radixui', name: 'Radix UI', cat: 'UI & Animation', source: 'simple', slug: 'radixui' },
+            { id: 'framer', name: 'Framer Motion', cat: 'UI & Animation', source: 'simple', slug: 'framer' },
+            { id: 'gsap', name: 'GSAP', cat: 'UI & Animation', source: 'simple', slug: 'greensock' },
+
+            // Payments & comms
+            { id: 'stripe', name: 'Stripe', cat: 'Payments & Comms', source: 'simple', slug: 'stripe' },
+            { id: 'twilio', name: 'Twilio', cat: 'Payments & Comms', source: 'simple', slug: 'twilio' },
+            { id: 'sendgrid', name: 'SendGrid', cat: 'Payments & Comms', source: 'simple', slug: 'sendgrid' },
+
+            // Realtime & messaging
+            { id: 'socketio', name: 'Socket.io', cat: 'Realtime & Messaging', source: 'simple', slug: 'socketdotio' },
+            { id: 'grpc', name: 'gRPC', cat: 'Realtime & Messaging', source: 'simple', slug: 'grpc' },
+
+            // Analytics
+            { id: 'posthog', name: 'PostHog', cat: 'Analytics', source: 'simple', slug: 'posthog' },
+            { id: 'segment', name: 'Segment', cat: 'Analytics', source: 'simple', slug: 'segment' },
+            { id: 'mixpanel', name: 'Mixpanel', cat: 'Analytics', source: 'simple', slug: 'mixpanel' },
+
+            // Auth
+            { id: 'authjs', name: 'Auth.js (NextAuth)', cat: 'Auth', source: 'simple', slug: 'authjs' },
+        ];
+
+        const CATS = ['All', ...Array.from(new Set(iconData.map(i => i.cat)))];
+
+        // ---------------------------------------------------------------------
+        // Helpers
+        // ---------------------------------------------------------------------
+        // For 'simple' icons (brands not in the skill-icons API) we try a chain of
+        // sources before giving up and showing an initials badge.
+        function iconCandidates(icon) {
+            if (icon.source === 'simple') {
+                return [
+                    `https://cdn.simpleicons.org/${icon.slug}`,                                     // 1. simpleicons.org (colored)
+                    `https://api.iconify.design/simple-icons/${icon.slug}.svg?color=%23e2e8f0`,      // 2. Iconify mirror (light mono)
+                    `https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/${icon.slug}.svg`,       // 3. jsDelivr npm package (raw)
+                ];
+            }
+            return [`https://go-skill-icons.vercel.app/api/icons?i=${icon.id}`];
+        }
+
+        function initials(name) {
+            return name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+        }
+        function hashColor(str) {
+            let h = 0;
+            for (let i = 0; i < str.length; i++) h = str.charCodeAt(i) + ((h << 5) - h);
+            const hue = Math.abs(h) % 360;
+            return `hsl(${hue} 65% 45%)`;
+        }
+
+        // ---------------------------------------------------------------------
+        // State + render
+        // ---------------------------------------------------------------------
+        const grid = document.getElementById('grid');
+        const tabsEl = document.getElementById('tabs');
+        const searchInput = document.getElementById('search');
+        const toast = document.getElementById('toast');
+        const selectAllBtn = document.getElementById('selectAllBtn');
+        const deselectAllBtn = document.getElementById('deselectAllBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const formatSelect = document.getElementById('formatSelect');
+        const iconCountEl = document.getElementById('iconCount');
+        const selCountEl = document.getElementById('selCount');
+        const resultsLabel = document.getElementById('resultsLabel');
+        const noResults = document.getElementById('noResults');
+
+        let activeCat = 'All';
+        let query = '';
+        let selected = new Set();
+        let toastTimeout;
+
+        iconCountEl.textContent = iconData.length;
+
+        // tabs
+        CATS.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.textContent = cat;
+            btn.className = 'tab-btn shrink-0 px-3 py-1.5 rounded-full border border-line bg-panel text-xs font-mono text-mute hover:text-white hover:border-mute transition-colors' + (cat === 'All' ? ' active' : '');
+            btn.onclick = () => {
+                activeCat = cat;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                render();
+            };
+            tabsEl.appendChild(btn);
+        });
+
+        function matches(icon) {
+            const q = query.trim().toLowerCase();
+            const inCat = activeCat === 'All' || icon.cat === activeCat;
+            const inQuery = !q || `${icon.id} ${icon.name}`.toLowerCase().includes(q);
+            return inCat && inQuery;
+        }
+
+        function makeCard(icon) {
+            const card = document.createElement('div');
+            card.className = 'icon-card fade-in relative flex flex-col items-center gap-2 p-3 rounded-xl bg-panel border border-line cursor-pointer' + (selected.has(icon.id) ? ' selected' : '');
+            card.dataset.id = icon.id;
+
+            const check = document.createElement('div');
+            check.className = 'check absolute -top-2 -right-2 h-5 w-5 rounded-full bg-amber text-ink flex items-center justify-center text-[10px] font-bold shadow';
+            check.textContent = '✓';
+            card.appendChild(check);
+
+            const isSimple = icon.source === 'simple';
+            const imgWrap = document.createElement('div');
+            imgWrap.className = 'h-11 w-11 flex items-center justify-center rounded-lg' + (isSimple ? ' bg-white/90 p-1.5' : '');
+
+            const candidates = iconCandidates(icon);
+            let candidateIdx = 0;
+            const img = document.createElement('img');
+            img.src = candidates[0];
+            img.alt = icon.name;
+            img.loading = 'lazy';
+            img.className = 'max-h-full max-w-full object-contain';
+            img.onerror = () => {
+                candidateIdx++;
+                if (candidateIdx < candidates.length) {
+                    img.src = candidates[candidateIdx];
+                    return;
+                }
+                const badge = document.createElement('div');
+                badge.className = 'h-11 w-11 rounded-lg flex items-center justify-center text-white text-xs font-bold font-mono';
+                badge.style.background = hashColor(icon.name);
+                badge.textContent = initials(icon.name);
+                imgWrap.replaceChildren(badge);
+            };
+            imgWrap.appendChild(img);
+            card.appendChild(imgWrap);
+
+            const label = document.createElement('div');
+            label.className = 'text-[11px] text-center text-mute leading-tight line-clamp-2';
+            label.textContent = icon.name;
+            card.appendChild(label);
+
+            card.onclick = () => {
+                if (selected.has(icon.id)) { selected.delete(icon.id); card.classList.remove('selected'); }
+                else { selected.add(icon.id); card.classList.add('selected'); }
+                selCountEl.textContent = selected.size;
+            };
+
+            return card;
+        }
+
+        function render() {
+            grid.innerHTML = '';
+            const visible = iconData.filter(matches);
+            resultsLabel.textContent = activeCat === 'All' && !query ? 'Showing all icons' : `Showing ${visible.length} of ${iconData.length} icons`;
+            noResults.classList.toggle('hidden', visible.length !== 0);
+            visible.forEach(icon => grid.appendChild(makeCard(icon)));
+        }
+        render();
+
+        searchInput.addEventListener('input', e => { query = e.target.value; render(); });
+
+        selectAllBtn.onclick = () => {
+            iconData.filter(matches).forEach(icon => selected.add(icon.id));
+            selCountEl.textContent = selected.size;
+            render();
+        };
+        deselectAllBtn.onclick = () => {
+            selected.clear();
+            selCountEl.textContent = 0;
+            render();
+        };
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+                toast.classList.remove('opacity-100');
+            }, 2200);
+        }
+
+        // ---------------------------------------------------------------------
+        // Download as ZIP
+        // ---------------------------------------------------------------------
+        downloadBtn.onclick = async () => {
+            if (selected.size === 0) { showToast('Select at least one icon first'); return; }
+
+            const format = formatSelect.value;
+            const originalText = downloadBtn.textContent;
+            downloadBtn.textContent = 'Zipping…';
+            downloadBtn.disabled = true;
+            downloadBtn.classList.add('opacity-70');
+
+            const zip = new JSZip();
+            const folder = zip.folder('skill-icons');
+            let failed = 0;
+
+            const selectedIcons = iconData.filter(i => selected.has(i.id));
+            const skillIcons = selectedIcons.filter(i => i.source === 'skill');
+            const simpleIcons = selectedIcons.filter(i => i.source === 'simple');
+
+            // skill-icons API: batch in chunks, parse combined SVG
+            const chunkSize = 40;
+            for (let i = 0; i < skillIcons.length; i += chunkSize) {
+                const chunk = skillIcons.slice(i, i + chunkSize);
+                const ids = chunk.map(c => c.id);
+                const originalUrl = `https://go-skill-icons.vercel.app/api/icons?i=${ids.join(',')}`;
+                const proxy1 = 'https://corsproxy.io/?' + encodeURIComponent(originalUrl);
+                const proxy2 = 'https://cors-anywhere.herokuapp.com/' + originalUrl;
+
+                let res;
+                try {
+                    res = await fetch(proxy1);
+                    if (!res.ok) throw new Error('proxy1 failed');
+                } catch (e1) {
+                    try {
+                        res = await fetch(proxy2);
+                        if (!res.ok) throw new Error('proxy2 failed');
+                    } catch (e2) {
+                        failed += chunk.length;
+                        continue;
+                    }
+                }
+
+                try {
+                    const svgText = await res.text();
+                    const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+                    const groups = Array.from(doc.documentElement.children).filter(el => el.tagName === 'g');
+
+                    for (let j = 0; j < ids.length; j++) {
+                        const id = ids[j];
+                        const group = groups[j];
+                        if (!group) { failed++; continue; }
+                        const innerSvg = group.querySelector('svg');
+                        if (!innerSvg) { failed++; continue; }
+                        if (!innerSvg.getAttribute('xmlns')) innerSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                        const innerSvgString = new XMLSerializer().serializeToString(innerSvg);
+                        await addToZip(folder, id, innerSvgString, format);
+                    }
+                } catch (e) {
+                    failed += chunk.length;
+                }
+            }
+
+            // simple-icons fallback: try each candidate source in order
+            for (const icon of simpleIcons) {
+                let ok = false;
+                for (const url of iconCandidates(icon)) {
+                    try {
+                        const res = await fetch(url);
+                        if (!res.ok) throw new Error('fetch failed');
+                        const svgText = await res.text();
+                        await addToZip(folder, icon.id, svgText, format);
+                        ok = true;
+                        break;
+                    } catch (e) { /* try next candidate */ }
+                }
+                if (!ok) failed++;
+            }
+
+            if (failed === selectedIcons.length) {
+                showToast('Download failed — try again or check network settings');
+            } else {
+                if (failed > 0) showToast(`${failed} icon(s) failed — rest are in the zip`);
+                const zipContent = await zip.generateAsync({ type: 'blob' });
+                triggerDownload(zipContent, `skill-icons-${format}.zip`);
+                if (failed === 0) showToast(`Downloaded ${selectedIcons.length} icons`);
+            }
+
+            downloadBtn.textContent = originalText;
+            downloadBtn.disabled = false;
+            downloadBtn.classList.remove('opacity-70');
+        };
+
+        async function addToZip(folder, id, svgString, format) {
+            const blob = new Blob([svgString], { type: 'image/svg+xml' });
+            if (format === 'svg') {
+                folder.file(`${id}.svg`, blob);
+                return;
+            }
+            const svgBlobUrl = URL.createObjectURL(blob);
+            const img = new Image();
+            await new Promise((resolve, reject) => {
+                img.onload = resolve;
+                img.onerror = reject;
+                img.src = svgBlobUrl;
+            });
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width || 128;
+            canvas.height = img.height || 128;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            folder.file(`${id}.png`, pngBlob);
+            URL.revokeObjectURL(svgBlobUrl);
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+
+</html>
