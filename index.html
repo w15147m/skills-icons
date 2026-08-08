@@ -687,7 +687,8 @@ function updateReceipt(){
   const query = selected.length
     ? `?i=${selected.join(',')}&theme=${theme}`
     : '?i=…';
-  linkSnippet.textContent = `icons.html${query}`;
+  const baseUrl = window.location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '').replace(/\/$/, '') + '/icons.html';
+  linkSnippet.textContent = `${baseUrl}${query}`;
 }
 
 document.querySelectorAll('input[name="theme"]').forEach(el =>
@@ -726,8 +727,7 @@ copyLinkBtn.addEventListener('click', async () => {
 
 copyMdBtn.addEventListener('click', async () => {
   if (selected.length === 0) return;
-  const theme = getTheme();
-  const link = `icons.html?i=${selected.join(',')}&theme=${theme}`;
+  const link = linkSnippet.textContent;
   const md = `[![My Skills](${link})](${link})`;
   try{
     await navigator.clipboard.writeText(md);
