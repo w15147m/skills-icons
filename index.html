@@ -478,7 +478,7 @@
     <nav class="nav-links">
       <a href="#workshop">Build a badge</a>
       <a href="#how">How it works</a>
-      <a href="icons.html">Full icon set →</a>
+      <a href="api?i=all">Full icon set →</a>
     </nav>
   </div>
 </header>
@@ -493,7 +493,7 @@
         your own <code>icons/</code> folder.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary" href="#workshop">Start picking icons</a>
-        <a class="btn btn-ghost" href="icons.html">Open the raw generator</a>
+        <a class="btn btn-ghost" href="api?i=all">Open the raw generator</a>
       </div>
     </div>
     <div class="hero-hooks" aria-hidden="true">
@@ -576,7 +576,7 @@
 <footer>
   <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
     <span>Static, self-hosted, MIT licensed.</span>
-    <span><a href="readme.md">Read the docs</a> · <a href="icons.html">Full icon list</a></span>
+    <span><a href="readme.md">Read the docs</a> · <a href="api?i=all">Full icon list</a></span>
   </div>
 </footer>
 
@@ -687,7 +687,7 @@ function updateReceipt(){
   const query = selected.length
     ? `?i=${selected.join(',')}&theme=${theme}`
     : '?i=…';
-  const baseUrl = window.location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '').replace(/\/$/, '') + '/icons.html';
+  const baseUrl = window.location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '').replace(/\/$/, '') + '/api';
   linkSnippet.textContent = `${baseUrl}${query}`;
 }
 
