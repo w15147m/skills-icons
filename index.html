@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Skill Icons — pick your stack, hang your badge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #202b33;
+    --bg-hole: #171f26;
+    --panel: #283641;
+    --panel-line: #35454f;
+    --paper: #f3efe2;
+    --paper-line: #d8d2bd;
+    --yellow: #f4b400;
+    --orange: #e2582b;
+    --text: #ece7da;
+    --text-dim: #92a2ac;
+    --ink: #23303a;
+    --radius: 10px;
+    --display: 'Bebas Neue', sans-serif;
+    --body: 'Inter', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin: 0;
+    background:
+      radial-gradient(var(--bg-hole) 1.4px, transparent 1.6px);
+    background-size: 22px 22px;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    line-height: 1.5;
+  }
+
+  a { color: inherit; }
+
+  .wrap{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* ---------- header ---------- */
+  header.site{
+    padding: 22px 0 0;
+  }
+  .nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+  }
+  .brand{
+    font-family: var(--display);
+    letter-spacing: 0.06em;
+    font-size: 26px;
+    color: var(--yellow);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand .tag{
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    background: var(--yellow);
+    padding: 3px 7px;
+    border-radius: 4px;
+    transform: rotate(-3deg);
+  }
+  .nav-links{
+    display: flex;
+    gap: 22px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .nav-links a{
+    text-decoration: none;
+    color: var(--text-dim);
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .nav-links a:hover{
+    color: var(--text);
+    border-color: var(--yellow);
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding: 56px 0 64px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .plaque{
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius);
+    padding: 40px 38px;
+    position: relative;
+    box-shadow: 0 18px 40px -20px rgba(0,0,0,.55);
+  }
+  .plaque::before{
+    content: "";
+    position: absolute;
+    top: 16px; left: 16px; right: 16px; bottom: 16px;
+    border: 1px dashed var(--panel-line);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin: 0 0 14px;
+  }
+  h1{
+    font-family: var(--display);
+    font-size: clamp(40px, 5.4vw, 64px);
+    line-height: 0.98;
+    letter-spacing: 0.01em;
+    margin: 0 0 18px;
+    color: var(--text);
+  }
+  h1 span{ color: var(--yellow); }
+  .hero p.lede{
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 46ch;
+    margin: 0 0 26px;
+  }
+  .hero-ctas{
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn{
+    font-family: var(--body);
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 7px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform .12s ease, filter .12s ease;
+  }
+  .btn:active{ transform: translateY(1px) scale(.98); }
+  .btn-primary{
+    background: var(--orange);
+    color: #fff2ea;
+  }
+  .btn-primary:hover{ filter: brightness(1.08); }
+  .btn-ghost{
+    background: transparent;
+    border-color: var(--panel-line);
+    color: var(--text);
+  }
+  .btn-ghost:hover{ border-color: var(--yellow); color: var(--yellow); }
+
+  .hero-hooks{
+    position: relative;
+    height: 320px;
+  }
+  .hook-row{
+    position: absolute;
+    display: flex;
+    gap: 22px;
+  }
+  .hook{
+    width: 68px;
+    text-align: center;
+    animation: sway 4.5s ease-in-out infinite;
+  }
+  .hook img{
+    width: 56px; height: 56px;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    padding: 6px;
+  }
+  .hook .peg{
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--yellow);
+    margin: 0 auto 6px;
+    box-shadow: 0 0 0 3px var(--bg-hole) inset;
+  }
+  .hook:nth-child(2){ animation-delay: .4s; }
+  .hook:nth-child(3){ animation-delay: .8s; }
+  .hook:nth-child(4){ animation-delay: 1.2s; }
+  @keyframes sway{
+    0%,100%{ transform: rotate(-2.2deg); }
+    50%{ transform: rotate(2.2deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hook{ animation: none; }
+  }
+  .row-a{ top: 0; left: 6%; }
+  .row-b{ top: 120px; left: 22%; }
+  .row-c{ top: 240px; left: 4%; }
+
+  /* ---------- workshop (picker) ---------- */
+  .workshop{
+    padding: 10px 0 70px;
+  }
+  .section-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .section-head h2{
+    font-family: var(--display);
+    font-size: 30px;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+  .section-head p{
+    color: var(--text-dim);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  .search{
+    width: 100%;
+    max-width: 320px;
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--panel-line);
+    background: var(--panel);
+    color: var(--text);
+  }
+  .search::placeholder{ color: var(--text-dim); }
+
+  .board-layout{
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .pegboard{
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    gap: 10px;
+    max-height: 520px;
+    overflow-y: auto;
+  }
+  .peg-btn{
+    background: var(--bg);
+    border: 1px solid var(--panel-line);
+    border-radius: 8px;
+    padding: 10px 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 10px;
+    transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  }
+  .peg-btn img{ width: 32px; height: 32px; }
+  .peg-btn:hover{
+    transform: translateY(-3px);
+    border-color: var(--yellow);
+  }
+  .peg-btn.selected{
+    background: rgba(244,180,0,0.12);
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+  .peg-btn span{
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .board-empty, .board-error{
+    grid-column: 1 / -1;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 30px 10px;
+    text-align: center;
+  }
+
+  /* receipt */
+  .receipt{
+    position: sticky;
+    top: 20px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--mono);
+    border-radius: 3px;
+    padding: 22px 20px 24px;
+    position: relative;
+    box-shadow: 0 20px 40px -18px rgba(0,0,0,.55);
+  }
+  .receipt::before, .receipt::after{
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 10px;
+    background-image: radial-gradient(circle at 8px 5px, var(--bg) 5px, transparent 5.5px);
+    background-size: 16px 10px;
+    background-repeat: repeat-x;
+  }
+  .receipt::before{ top: -5px; }
+  .receipt::after{ bottom: -5px; transform: rotate(180deg); }
+  .receipt h3{
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 4px;
+    text-align: center;
+  }
+  .receipt .sub{
+    font-size: 10px;
+    color: #6b6250;
+    text-align: center;
+    margin: 0 0 14px;
+  }
+  .receipt hr{
+    border: none;
+    border-top: 1px dashed var(--paper-line);
+    margin: 12px 0;
+  }
+  .receipt-list{
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 12px;
+    min-height: 24px;
+  }
+  .receipt-list li{
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+  }
+  .receipt-list li span.qty{ color: #8a8060; }
+  .receipt-empty{
+    font-size: 11.5px;
+    color: #8a8060;
+    text-align: center;
+    padding: 6px 0;
+  }
+  .receipt-total{
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+  .theme-row{
+    display: flex;
+    gap: 14px;
+    font-size: 11px;
+    margin: 14px 0 4px;
+    justify-content: center;
+  }
+  .theme-row label{ display: flex; align-items: center; gap: 5px; cursor: pointer; }
+
+  .snippet-box{
+    background: #fff;
+    border: 1px solid var(--paper-line);
+    border-radius: 4px;
+    padding: 8px 9px;
+    font-size: 10.5px;
+    word-break: break-all;
+    margin-top: 4px;
+    color: var(--ink);
+    max-height: 70px;
+    overflow-y: auto;
+  }
+  .copy-btn{
+    width: 100%;
+    margin-top: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 4px;
+    padding: 9px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .copy-btn:active{ transform: translateY(1px); }
+  .copy-btn.copied{ background: #2f6b3e; color: #fff; }
+
+  /* ---------- how it works ---------- */
+  .how{
+    padding: 10px 0 80px;
+  }
+  .steps{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 26px;
+  }
+  .step{
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+  }
+  .step .num{
+    font-family: var(--display);
+    font-size: 34px;
+    color: var(--yellow);
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .step h4{
+    margin: 0 0 6px;
+    font-size: 16px;
+  }
+  .step p{
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-dim);
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top: 1px solid var(--panel-line);
+    padding: 26px 0 40px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  footer a{ color: var(--text); text-decoration: none; }
+  footer a:hover{ color: var(--yellow); }
+
+  @media (max-width: 880px){
+    .hero{ grid-template-columns: 1fr; }
+    .hero-hooks{ display: none; }
+    .board-layout{ grid-template-columns: 1fr; }
+    .receipt{ position: static; }
+    .steps{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <div class="brand">SKILL ICONS <span class="tag">self-hosted</span></div>
+    <nav class="nav-links">
+      <a href="#workshop">Build a badge</a>
+      <a href="#how">How it works</a>
+      <a href="icons.html">Full icon set →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="plaque">
+      <p class="eyebrow">// readme decoration, self-hosted</p>
+      <h1>Hang your <span>stack</span><br>on the wall.</h1>
+      <p class="lede">Pick the tools you use, grab a link, drop it in your README.
+        No tracking pixel, no third-party server — this runs entirely from
+        your own <code>icons/</code> folder.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#workshop">Start picking icons</a>
+        <a class="btn btn-ghost" href="icons.html">Open the raw generator</a>
+      </div>
+    </div>
+    <div class="hero-hooks" aria-hidden="true">
+      <div class="hook-row row-a">
+        <div class="hook"><div class="peg"></div><img id="heroIcon1" alt=""></div>
+        <div class="hook"><div class="peg"></div><img id="heroIcon2" alt=""></div>
+      </div>
+      <div class="hook-row row-b">
+        <div class="hook"><div class="peg"></div><img id="heroIcon3" alt=""></div>
+        <div class="hook"><div class="peg"></div><img id="heroIcon4" alt=""></div>
+      </div>
+      <div class="hook-row row-c">
+        <div class="hook"><div class="peg"></div><img id="heroIcon5" alt=""></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="workshop" id="workshop">
+    <div class="section-head">
+      <div>
+        <h2>Pick your tools</h2>
+        <p>Tap an icon to add it to your ticket. Tap again to take it off the board.</p>
+      </div>
+      <input class="search" id="search" type="text" placeholder="filter icons… try 'java' or 'go'">
+    </div>
+    <div class="board-layout">
+      <div class="pegboard" id="pegboard">
+        <div class="board-empty">Loading pegboard…</div>
+      </div>
+
+      <div class="receipt">
+        <h3>Your order</h3>
+        <p class="sub">skill-icons · self-hosted</p>
+        <ul class="receipt-list" id="receiptList">
+          <li class="receipt-empty">— nothing on the hook yet —</li>
+        </ul>
+        <hr>
+        <div class="receipt-total">
+          <span>TOTAL ICONS</span>
+          <span id="receiptCount">0</span>
+        </div>
+        <div class="theme-row">
+          <label><input type="radio" name="theme" value="dark" checked> dark</label>
+          <label><input type="radio" name="theme" value="light"> light</label>
+        </div>
+        <div class="snippet-box" id="linkSnippet">?i=…</div>
+        <button class="copy-btn" id="copyLink">Copy link</button>
+        <button class="copy-btn" id="copyMd" style="margin-top:6px;">Copy markdown badge</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="section-head">
+      <div>
+        <h2>How it works</h2>
+        <p>Three steps, no build tools.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <h4>Pick icons</h4>
+        <p>Tap the tools you use on the pegboard above. Your ticket updates live.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h4>Copy the link</h4>
+        <p>Grab the generated URL or the ready-made markdown badge from the ticket.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h4>Paste it in</h4>
+        <p>Drop it into your README, portfolio, or resumé site. It renders on load.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+    <span>Static, self-hosted, MIT licensed.</span>
+    <span><a href="readme.md">Read the docs</a> · <a href="icons.html">Full icon list</a></span>
+  </div>
+</footer>
+
+<script>
+const shortNames = {
+  js: 'javascript', ts: 'typescript', py: 'python', tailwind: 'tailwindcss',
+  vue: 'vuejs', nuxt: 'nuxtjs', go: 'golang', cf: 'cloudflare', wasm: 'webassembly',
+  postgres: 'postgresql', k8s: 'kubernetes', next: 'nextjs', mongo: 'mongodb',
+  md: 'markdown', ps: 'photoshop', ai: 'illustrator', pr: 'premiere',
+  ae: 'aftereffects', scss: 'sass', sc: 'scala', net: 'dotnet',
+  gatsbyjs: 'gatsby', gql: 'graphql', vlang: 'v', amazonwebservices: 'aws',
+  bots: 'discordbots', express: 'expressjs', googlecloud: 'gcp', mui: 'materialui',
+  windi: 'windicss', unreal: 'unrealengine', nest: 'nestjs', ktorio: 'ktor',
+  pwsh: 'powershell', au: 'audition', rollup: 'rollupjs', rxjs: 'reactivex',
+  rxjava: 'reactivex', ghactions: 'githubactions', sklearn: 'scikitlearn',
+};
+
+const selected = []; // ordered list of base icon names
+let iconIndex = {};   // base name -> { dark: file, light: file|null }
+let baseNames = [];
+
+const pegboard = document.getElementById('pegboard');
+const searchInput = document.getElementById('search');
+const receiptList = document.getElementById('receiptList');
+const receiptCount = document.getElementById('receiptCount');
+const linkSnippet = document.getElementById('linkSnippet');
+const copyLinkBtn = document.getElementById('copyLink');
+const copyMdBtn = document.getElementById('copyMd');
+
+function getTheme(){
+  return document.querySelector('input[name="theme"]:checked').value;
+}
+
+function thumbFile(base){
+  const entry = iconIndex[base];
+  if (!entry) return null;
+  return entry.dark || entry.light;
+}
+
+async function init(){
+  let files;
+  try{
+    const res = await fetch('./icons/manifest.json');
+    if (!res.ok) throw new Error('missing manifest');
+    files = await res.json();
+  }catch(err){
+    pegboard.innerHTML = '<div class="board-error">Couldn\'t load icons/manifest.json.<br>Run <code>node scripts/generate-manifest.js</code> first.</div>';
+    return;
+  }
+
+  for (const file of files){
+    const key = file.replace(/\.svg$/i, '').toLowerCase();
+    const base = key.split('-')[0];
+    if (!iconIndex[base]) iconIndex[base] = { dark: null, light: null };
+    if (key.endsWith('-light')) iconIndex[base].light = file;
+    else if (key.endsWith('-dark')) iconIndex[base].dark = file;
+    else iconIndex[base].dark = file; // untthemed icon, use as the only variant
+  }
+  baseNames = Object.keys(iconIndex).sort();
+
+  renderBoard(baseNames);
+  setHeroIcons();
+}
+
+function renderBoard(names){
+  if (names.length === 0){
+    pegboard.innerHTML = '<div class="board-empty">No icons match that filter.</div>';
+    return;
+  }
+  pegboard.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (const base of names){
+    const file = thumbFile(base);
+    if (!file) continue;
+    const btn = document.createElement('button');
+    btn.className = 'peg-btn' + (selected.includes(base) ? ' selected' : '');
+    btn.dataset.name = base;
+    btn.innerHTML = `<img src="icons/${encodeURIComponent(file)}" alt="${base}" loading="lazy"><span>${base}</span>`;
+    btn.addEventListener('click', () => toggleIcon(base));
+    frag.appendChild(btn);
+  }
+  pegboard.appendChild(frag);
+}
+
+function toggleIcon(base){
+  const i = selected.indexOf(base);
+  if (i === -1) selected.push(base);
+  else selected.splice(i, 1);
+
+  document.querySelectorAll('.peg-btn').forEach(btn => {
+    btn.classList.toggle('selected', selected.includes(btn.dataset.name));
+  });
+
+  updateReceipt();
+}
+
+function updateReceipt(){
+  if (selected.length === 0){
+    receiptList.innerHTML = '<li class="receipt-empty">— nothing on the hook yet —</li>';
+  } else {
+    receiptList.innerHTML = selected
+      .map((name, idx) => `<li><span>${name}</span><span class="qty">#${idx + 1}</span></li>`)
+      .join('');
+  }
+  receiptCount.textContent = selected.length;
+
+  const theme = getTheme();
+  const query = selected.length
+    ? `?i=${selected.join(',')}&theme=${theme}`
+    : '?i=…';
+  linkSnippet.textContent = `icons.html${query}`;
+}
+
+document.querySelectorAll('input[name="theme"]').forEach(el =>
+  el.addEventListener('change', updateReceipt)
+);
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q){ renderBoard(baseNames); return; }
+  const matches = baseNames.filter(name => {
+    if (name.includes(q)) return true;
+    const alias = Object.keys(shortNames).find(k => k === q);
+    return alias && shortNames[alias] === name;
+  });
+  renderBoard(matches);
+});
+
+function flashCopied(btn, label){
+  const original = btn.textContent;
+  btn.textContent = label;
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = original;
+    btn.classList.remove('copied');
+  }, 1400);
+}
+
+copyLinkBtn.addEventListener('click', async () => {
+  if (selected.length === 0) return;
+  const text = linkSnippet.textContent;
+  try{
+    await navigator.clipboard.writeText(text);
+    flashCopied(copyLinkBtn, 'Copied!');
+  }catch(err){ /* clipboard blocked — silently ignore */ }
+});
+
+copyMdBtn.addEventListener('click', async () => {
+  if (selected.length === 0) return;
+  const theme = getTheme();
+  const link = `icons.html?i=${selected.join(',')}&theme=${theme}`;
+  const md = `[![My Skills](${link})](${link})`;
+  try{
+    await navigator.clipboard.writeText(md);
+    flashCopied(copyMdBtn, 'Copied!');
+  }catch(err){ /* clipboard blocked — silently ignore */ }
+});
+
+function setHeroIcons(){
+  const picks = ['js', 'react', 'python', 'docker', 'git'].filter(n => iconIndex[n]);
+  const ids = ['heroIcon1','heroIcon2','heroIcon3','heroIcon4','heroIcon5'];
+  ids.forEach((id, i) => {
+    const el = document.getElementById(id);
+    const base = picks[i] || baseNames[i];
+    const file = base && thumbFile(base);
+    if (el && file) el.src = `icons/${encodeURIComponent(file)}`;
+    else if (el) el.style.display = 'none';
+  });
+}
+
+init();
+</script>
+
+</body>
+</html>
